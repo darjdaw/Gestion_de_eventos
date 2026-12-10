@@ -48,6 +48,7 @@ crear el esquema anterior, guardar datos, actualizar y comprobar que se conserva
 El [apunte de integridad, § 6](../../01-documentacion/04-persistencia/bloque-a/02-integridad-migraciones-y-pruebas.md#6-evolucionar-el-esquema-con-flyway)
 explica cómo trasladar este criterio a restricciones sobre datos existentes.
 
+
 ## Reparto tareas<br/><br/>
 
 | #   | Parte                    | Qué incluye                                                                                                                                                                             | Cómo comprobarla                                                   | Responsable |
@@ -57,6 +58,7 @@ explica cómo trasladar este criterio a restricciones sobre datos existentes.
 | 3   | **Filtro, roles y CORS** | `JwtAuthFilter`, `JsonErrorHandlers`, `SecurityConfiguration`, logout con revocación y reglas por rol                                                                                   | `AuthFlowTest`, `AutorizacionTest` y `CorsTest`                    |             |
 | 4   | **Contrato OpenAPI**     | `docs/openapi.yaml` y `OpenApiConformanceTest`                                                                                                                                          | Endpoints documentados y códigos reales dentro de los documentados |             |
 | 5   | **Entrega**              | README de seguridad, `evidencias.http`, capturas, declaración de uso de IA y ampliación opcional                                                                                        | Revisión final contra `rubrica.md` y `ra-ce.md`                    |             |
+
 
 ## Entregables
 

@@ -48,6 +48,16 @@ crear el esquema anterior, guardar datos, actualizar y comprobar que se conserva
 El [apunte de integridad, § 6](../../01-documentacion/04-persistencia/bloque-a/02-integridad-migraciones-y-pruebas.md#6-evolucionar-el-esquema-con-flyway)
 explica cómo trasladar este criterio a restricciones sobre datos existentes.
 
+## Reparto tareas<br/><br/>
+
+| #   | Parte                    | Qué incluye                                                                                                                                                                             | Cómo comprobarla                                                   | Responsable |
+| --- | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ | ----------- |
+| 1   | **Base sin seguridad**   | `build.gradle`, entidades `Evento` y `Organizador`, repositorios, servicios, DTOs, controladores, `GlobalExceptionHandler`, `V1__esquema_inicial.sql` y Flyway con `ddl-auto: validate` | La aplicación arranca y el CRUD funciona sin token                 |             |
+| 2   | **Usuarios y JWT**       | `V2__slice_usuarios_roles.sql`, `Usuario` y `Rol`, `JwtService`, `AppUserDetailsService`, `RegistroService` y `AuthController`                                                          | `JwtServiceTest` y `MigracionFlywayTest`                           |             |
+| 3   | **Filtro, roles y CORS** | `JwtAuthFilter`, `JsonErrorHandlers`, `SecurityConfiguration`, logout con revocación y reglas por rol                                                                                   | `AuthFlowTest`, `AutorizacionTest` y `CorsTest`                    |             |
+| 4   | **Contrato OpenAPI**     | `docs/openapi.yaml` y `OpenApiConformanceTest`                                                                                                                                          | Endpoints documentados y códigos reales dentro de los documentados |             |
+| 5   | **Entrega**              | README de seguridad, `evidencias.http`, capturas, declaración de uso de IA y ampliación opcional                                                                                        | Revisión final contra `rubrica.md` y `ra-ce.md`                    |             |
+
 ## Entregables
 
 - Repositorio Git con el código completo de la API segura.
@@ -74,6 +84,15 @@ bash gradlew bootRun --args='--spring.profiles.active=dev'
 se actualizó a Gradle 9.1 porque Gradle 8.14 fallaba al arrancar con Java 25
 (`Unsupported class file major version 69`). No instales ni dependas de una
 versión global de Gradle.
+
+## Política de IA
+
+| Aspecto                 |                                                                              |
+| ----------------------- | ---------------------------------------------------------------------------- |
+| Uso de IA permitido     | Sí, para comprender el flujo JWT o depurar errores de seguridad              |
+| Declaración obligatoria | Sí                                                                           |
+| Herramientas permitidas | ChatGPT, Claude, Gemini, GitHub Copilot                                      |
+| Qué NO está permitido   | Copiar configuraciones de seguridad sin comprender el flujo de autenticación |
 
 ## Evaluación
 

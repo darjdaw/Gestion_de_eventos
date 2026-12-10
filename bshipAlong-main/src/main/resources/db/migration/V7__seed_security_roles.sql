@@ -1,5 +1,0 @@
-INSERT INTO app_role (name)
-SELECT 'PLAYER' WHERE NOT EXISTS (SELECT 1 FROM app_role WHERE name = 'PLAYER');
-
-INSERT INTO app_role (name)
-SELECT 'ADMIN' WHERE NOT EXISTS (SELECT 1 FROM app_role WHERE name = 'ADMIN');

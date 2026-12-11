@@ -3,7 +3,9 @@ package daw2a.gestioneventos.web;
 import daw2a.gestioneventos.dominio.Organizador;
 import daw2a.gestioneventos.servicio.OrganizadorServicio;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import daw2a.gestioneventos.seguridad.ConSeguridad;
 import org.junit.jupiter.api.Test;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -18,6 +20,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(OrganizadorControlador.class)
+@ConSeguridad
+@WithMockUser(roles = "ORGANIZADOR")
 class OrganizadorControladorTest {
 
     @Autowired

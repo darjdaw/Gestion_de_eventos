@@ -1,7 +1,11 @@
 package daw2a.gestioneventos.web;
 
+import daw2a.gestioneventos.dominio.Evento;
 import daw2a.gestioneventos.dominio.Participante;
+import daw2a.gestioneventos.dto.ParticipanteRequestDTO;
+import daw2a.gestioneventos.dto.ParticipanteResponseDTO;
 import daw2a.gestioneventos.servicio.ParticipanteServicio;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -19,16 +23,28 @@ public class ParticipanteControlador {
     }
 
     @GetMapping
-    public ResponseEntity<List<Participante>> listar() {
-        // TODO: implementar lógica real de listado de participantes
-        List<Participante> participantes = participanteServicio.listarParticipantes();
+    public ResponseEntity<List<ParticipanteResponseDTO>> listar() {
+        List<ParticipanteResponseDTO> participantes = participanteServicio.listarParticipantes().stream()
+                .map(this::aDto)
+                .toList();
         return ResponseEntity.ok(participantes);
     }
 
     @PostMapping
-    public ResponseEntity<Participante> crear(@RequestBody Participante participante) {
-        // TODO: implementar lógica real de creación (validaciones, etc.)
-        Participante creado = participanteServicio.crearParticipante(participante);
-        return ResponseEntity.status(HttpStatus.CREATED).body(creado);
+    public ResponseEntity<ParticipanteResponseDTO> crear(@Valid @RequestBody ParticipanteRequestDTO dto) {
+        Participante nuevo = Participante.builder()
+                .nombre(dto.getNombre())
+                .usuario(dto.getUsuario())
+                .contrasenia(dto.getContrasenia()) // el servicio la guarda con hash BCrypt
+                .evento(Evento.builder().id(dto.getEventoId()).build())
+                .build();
+        Participante creado = participanteServicio.crearParticipante(nuevo);
+        return ResponseEntity.status(HttpStatus.CREATED).body(aDto(creado));
+    }
+
+    private ParticipanteResponseDTO aDto(Participante p) {
+        // getEvento() es un proxy o referencia: getId() no carga la entidad
+        Long eventoId = p.getEvento() != null ? p.getEvento().getId() : null;
+        return new ParticipanteResponseDTO(p.getId(), p.getNombre(), p.getUsuario(), eventoId);
     }
 }

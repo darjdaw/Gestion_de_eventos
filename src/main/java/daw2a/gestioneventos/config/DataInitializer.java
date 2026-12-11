@@ -15,9 +15,11 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 import java.time.LocalDateTime;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Random;
+import java.util.Set;
 
 @Configuration
 @Profile("dev")
@@ -35,10 +37,16 @@ public class DataInitializer {
             Random rnd = new Random();
             BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
 
+
             if (organizadorRepo.count() == 0 && seedOrganizadores > 0) {
+                Set<String> nombresOrganizador = new HashSet<>();
                 for (int i = 0; i < seedOrganizadores; i++) {
+                    String nombreOrg;
+                    do {
+                        nombreOrg = faker.company().name();
+                    } while (!nombresOrganizador.add(nombreOrg)); // nombre es unique
                     Organizador org = new Organizador();
-                    org.setNombre(faker.company().name());
+                    org.setNombre(nombreOrg);
                     organizadorRepo.save(org);
                 }
             }
@@ -46,9 +54,14 @@ public class DataInitializer {
             if (eventoRepo.count() == 0 && seedEventos > 0) {
                 List<Organizador> organizadores = organizadorRepo.findAll();
                 if (!organizadores.isEmpty()) {
+                    Set<String> nombresUsados = new HashSet<>();
                     for (int i = 0; i < seedEventos; i++) {
                         Evento ev = new Evento();
-                        ev.setNombre(faker.book().title());
+                        String nombre;
+                        do {
+                            nombre = faker.book().title();
+                        } while (!nombresUsados.add(nombre)); // nombre es unique: evita repetidos
+                        ev.setNombre(nombre);
                         ev.setDescripcion(faker.lorem().sentence(12));
                         ev.setOrganizador(organizadores.get(rnd.nextInt(organizadores.size())));
                         // Tipo y fechas realistas
@@ -66,10 +79,15 @@ public class DataInitializer {
             if (participanteRepo.count() == 0 && seedParticipantes > 0) {
                 List<Evento> eventos = eventoRepo.findAll();
                 if (!eventos.isEmpty()) {
+                    Set<String> usuarios = new HashSet<>();
                     for (int i = 0; i < seedParticipantes; i++) {
+                        String usuario;
+                        do {
+                            usuario = faker.internet().username();
+                        } while (usuario.length() < 6 || usuario.length() > 15 || !usuarios.add(usuario)); // unique y @Size(6,15)
                         Participante p = new Participante();
                         p.setNombre(faker.name().fullName());
-                        p.setUsuario(faker.internet().username());
+                        p.setUsuario(usuario);
                         String rawPwd = faker.internet().password(10, 18);
                         p.setContrasenia(encoder.encode(rawPwd));
                         p.setEvento(eventos.get(rnd.nextInt(eventos.size())));

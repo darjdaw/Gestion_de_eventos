@@ -1,9 +1,12 @@
 package daw2a.gestioneventos.web;
 
 import daw2a.gestioneventos.dominio.Participante;
+import daw2a.gestioneventos.dto.ParticipanteRequestDTO;
 import daw2a.gestioneventos.servicio.ParticipanteServicio;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import daw2a.gestioneventos.seguridad.ConSeguridad;
 import org.junit.jupiter.api.Test;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -18,6 +21,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(ParticipanteControlador.class)
+@ConSeguridad
+@WithMockUser(roles = "ORGANIZADOR")
 class ParticipanteControladorTest {
 
     @Autowired
@@ -40,7 +45,7 @@ class ParticipanteControladorTest {
 
     @Test
     void createShouldReturnCreated() throws Exception {
-        Participante in = Participante.builder().nombre("Alice").usuario("alice01").contrasenia("secret").build();
+        ParticipanteRequestDTO in = new ParticipanteRequestDTO("Alice", "alice01", "secret123", 3L);
         Participante saved = Participante.builder().id(7L).nombre("Alice").usuario("alice01").contrasenia("secret").build();
         when(participanteServicio.crearParticipante(any(Participante.class))).thenReturn(saved);
 

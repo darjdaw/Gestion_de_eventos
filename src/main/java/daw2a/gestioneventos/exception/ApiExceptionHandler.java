@@ -17,7 +17,7 @@ import java.util.List;
 @RestControllerAdvice
 public class ApiExceptionHandler {
 
-    @ExceptionHandler(EventoNoEncontradoException.class)
+    @ExceptionHandler({EventoNoEncontradoException.class, OrganizadorNotFoundException.class})
     public ResponseEntity<ApiError> handleNoEncontrado(RuntimeException ex, HttpServletRequest request) {
         return respuesta(HttpStatus.NOT_FOUND, ex.getMessage(), request, null);
     }

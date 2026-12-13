@@ -1,7 +1,10 @@
 package daw2a.gestioneventos.web;
 
 import daw2a.gestioneventos.dominio.Organizador;
+import daw2a.gestioneventos.dto.OrganizadorRequestDTO;
+import daw2a.gestioneventos.dto.OrganizadorResponseDTO;
 import daw2a.gestioneventos.servicio.OrganizadorServicio;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -19,16 +22,21 @@ public class OrganizadorControlador {
     }
 
     @GetMapping
-    public ResponseEntity<List<Organizador>> listar() {
-        // TODO: implementar lógica real de listado de organizadores
-        List<Organizador> organizadores = organizadorServicio.listarOrganizadores();
+    public ResponseEntity<List<OrganizadorResponseDTO>> listar() {
+        List<OrganizadorResponseDTO> organizadores = organizadorServicio.listarOrganizadores().stream()
+                .map(this::aDto)
+                .toList();
         return ResponseEntity.ok(organizadores);
     }
 
     @PostMapping
-    public ResponseEntity<Organizador> crear(@RequestBody Organizador organizador) {
-        // TODO: implementar lógica real de creación (validaciones, etc.)
-        Organizador creado = organizadorServicio.crearOrganizador(organizador);
-        return ResponseEntity.status(HttpStatus.CREATED).body(creado);
+    public ResponseEntity<OrganizadorResponseDTO> crear(@Valid @RequestBody OrganizadorRequestDTO dto) {
+        Organizador creado = organizadorServicio.crearOrganizador(
+                Organizador.builder().nombre(dto.getNombre()).build());
+        return ResponseEntity.status(HttpStatus.CREATED).body(aDto(creado));
+    }
+
+    private OrganizadorResponseDTO aDto(Organizador o) {
+        return new OrganizadorResponseDTO(o.getId(), o.getNombre());
     }
 }

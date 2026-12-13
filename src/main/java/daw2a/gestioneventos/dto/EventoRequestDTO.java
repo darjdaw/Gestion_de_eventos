@@ -2,6 +2,7 @@ package daw2a.gestioneventos.dto;
 
 import jakarta.validation.constraints.FutureOrPresent;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -29,5 +30,6 @@ public class EventoRequestDTO {
     @FutureOrPresent(message = "La fecha debe ser igual o posterior a la fecha de inicio")
     private LocalDateTime fechaFin;
 
+    @NotNull(message = "El organizador es obligatorio")
     private Long organizadorId;
 }
